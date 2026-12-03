@@ -335,7 +335,7 @@ figure.win { margin: 0; }
 .gift .free-go { margin: 0; }
 .gift-hint { margin: 0.75rem 0 0; color: var(--ivory-2); font-size: 1rem; }
 
-.gift-qr, .gift-android, .gift-steps li {
+.gift-qr, .gift-android, .gift-steps li, .gift-play-code, .gift-play-none {
   border: 1px solid var(--line); border-radius: 24px;
   background: radial-gradient(ellipse 90% 140% at 0% 0%, rgba(207, 229, 238, 0.14), transparent 60%), rgba(243, 234, 219, 0.04);
 }
@@ -359,6 +359,23 @@ figure.win { margin: 0; }
 .page .gift-print ul { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.5rem; color: var(--ivory-2); }
 .page .gift-print li { margin: 0; }
 .gift-off .store-badge { margin-top: 0.25rem; }
+
+/* Google Play on Android, once the page's PLAY_LIVE is on: the button; then the code large in the note's card, the
+   redeem button and one line under it; or, with no code to give, a card with the free download. */
+.gift-play button { font-family: inherit; cursor: pointer; }
+.gift-play button.go { border: 0; }
+.gift-play button:disabled { cursor: progress; opacity: 0.75; }
+.gift-play-code, .gift-play-none { max-width: 34rem; padding: 1.25rem 1.5rem; }
+.gift-play-code { margin: 0 0 1.5rem; }
+.gift-play-none { margin: 1.75rem 0 0; }
+.gift-play-code p, .gift-play-none p { margin: 0; }
+.gift-play-label { color: var(--ivory-2); font-size: 1rem; }
+.gift-play-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 0.4rem; }
+.page .gift-code {
+  flex: 1 1 12rem; min-width: 0; font-weight: 800; font-size: clamp(1.35rem, 1rem + 1.6vw, 2rem); line-height: 1.25;
+  letter-spacing: 0.06em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all;
+}
+.gift-play-none .gift-play-store { margin-top: 1rem; }
 
 /* tablet: bigger windows, the steps side by side */
 @media (min-width: 640px) {

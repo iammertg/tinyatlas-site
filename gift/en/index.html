@@ -55,14 +55,32 @@
       <p class="meta">Four worlds of Tiny Atlas are free for everyone. Until 31 January 2027, this link opens the other eight too, and they stay open.</p>
       <div class="gift-android" hidden>
         <p><strong>This phone runs Android.</strong> The gift is redeemed in Apple’s App Store, on iPhone and iPad. Tiny Atlas comes to Google Play in December, and its four free worlds are free to download there for good. If there is an iPhone or iPad in the family, open this page there.</p>
-        <!-- GOOGLE PLAY PROMO CODE: the place for it, kept empty until there is a code to give.
-             When Tiny Atlas is live on Google Play and a Play promo code exists for this list:
-             1. Change the sentence above to say the app is on Google Play (it no longer "comes in December").
-             2. Put the button here, the same component as the App Store one:
-                <p class="free-go gift-play"><a class="go" href="https://play.google.com/redeem?code=…">Open all worlds, free</a></p>
-             3. Nothing else: the script below already shows this note, and hides the App Store button, steps and QR, on Android.
-             No code dispenser exists. Check in the Play Console first: promo codes for a one-time product are, as far as
-             we know, one code per person, so one shared code may not serve the whole list. Do the German page (/gift/) the same way. -->
+      </div>
+      <!-- GOOGLE PLAY PROMO CODE: Android gets its own Google Play promo code instead of the note above, once PLAY_LIVE
+           (top of the script below) is true. Play's codes for a one-time product are single-use, so every claim takes
+           a fresh one from tinyatlas-codes (https://tinyatlas-codes.vercel.app/api/claim; ~/Desktop/projects/tinyatlas-codes),
+           at most 5 per household and 200 overall per hour. The page asks on a tap only, never on load, so crawlers use up
+           nothing, and keeps the code in localStorage, so a reload shows it without asking again (the button is disabled
+           while it asks). No code (all given out, an hourly cap, an error, 8 s without an answer) never blocks anything:
+           the card then offers the free download.
+           Go-live: load Play Console's CSV with scripts/load-codes.mjs there, then PLAY_LIVE = true here and on /gift/. -->
+      <div class="gift-play" hidden aria-live="polite">
+        <p class="free-go" data-show="ask later"><button class="go" type="button" data-busy="One moment…">Get a Google Play code</button></p>
+        <p class="gift-hint" data-show="ask later">Tap it on the Android phone or tablet your child plays on.</p>
+        <div class="gift-play-code" data-show="code" hidden>
+          <p class="gift-play-label">Your Google Play code</p>
+          <div class="gift-play-row">
+            <p class="gift-code" translate="no"></p>
+            <button class="button" type="button" data-done="Copied">Copy</button>
+          </div>
+        </div>
+        <p class="free-go" data-show="code" hidden><a class="go gift-redeem" href="https://play.google.com/store/apps/details?id=com.mertgozukara.tinyatlas">Redeem on Google Play</a></p>
+        <p class="gift-hint" data-show="code" hidden>Afterwards, open Tiny Atlas once so the worlds stay unlocked.</p>
+        <div class="gift-play-none" data-show="soldout later" hidden>
+          <p data-show="soldout">The Google Play codes are all given out. Four worlds are free anyway.</p>
+          <p data-show="later">No code just now. Please try again later. Four worlds are free anyway.</p>
+          <p class="gift-play-store"><a class="button" href="https://play.google.com/store/apps/details?id=com.mertgozukara.tinyatlas">Tiny Atlas on Google Play</a></p>
+        </div>
       </div>
       <div class="ios-only">
         <p class="free-go"><a class="go" href="https://apps.apple.com/redeem?ctx=offercodes&amp;id=6820293269&amp;code=TINYATLASGIFT">Open all worlds, free</a></p>
@@ -89,7 +107,8 @@
     </section>
     <section class="gift-print" aria-labelledby="print">
       <h2 id="print">The small print</h2>
-      <ul><li>One per Apple Account.</li><li>If you already bought all worlds, the code can’t be redeemed, and you don’t need it.</li><li>The offer is Apple’s own. Tiny Atlas never sees your account or payment details.</li></ul>
+      <ul class="print-apple"><li>One per Apple Account.</li><li>If you already bought all worlds, the code can’t be redeemed, and you don’t need it.</li><li>The offer is Apple’s own. Tiny Atlas never sees your account or payment details.</li></ul>
+      <ul class="print-play" hidden><li>Each code works once, while codes last.</li><li>If you already bought all worlds, you don’t need a code.</li><li>You redeem it at Google Play. Tiny Atlas never sees your Google account or payment details.</li></ul>
     </section>
   </div>
 </main>
@@ -102,6 +121,11 @@
   <p class="mark"><img src="/assets/img/mark.png" alt="" width="32" height="32">© 2026 Tiny Atlas</p>
 </footer>
 <script>
+  // Google Play promo codes on Android. false: Android sees the "comes in December" note, exactly as before.
+  // true (once Tiny Atlas is on Google Play and the codes are loaded): the button that fetches a code.
+  // Switch it here and on /gift/ together.
+  var PLAY_LIVE = false;
+
   // After the code's last day (Berlin time), the page stops offering a link Apple would refuse.
   // Apple's own expiry is set a day later (1 February), so nobody meets Apple's error first.
   (function () {
@@ -117,12 +141,84 @@
       return;
     }
     if (/Android/i.test(navigator.userAgent)) {
-      // Android: the note (and, once it exists, the Google Play promo button inside it; see the comment in .gift-android)
-      // instead of the App Store button, steps and QR. A Play button needs nothing more here.
-      all(".gift-android", false);
+      // Android: the note, or with PLAY_LIVE the Google Play code, instead of the App Store button, steps and QR.
       all(".ios-only", true);
+      if (PLAY_LIVE) { all(".print-apple", true); all(".print-play", false); playCode(); } else all(".gift-android", false);
     }
   })();
+
+  // GOOGLE PLAY PROMO CODE (see the comment above .gift-play). States: ask, code, soldout, later.
+  function playCode() {
+    var API = "https://tinyatlas-codes.vercel.app/api/claim";
+    var REDEEM = "https://play.google.com/redeem?code=";
+    var KEY = "tinyatlas-gift-play-code";
+    var box = document.querySelector(".gift-play");
+    var ask = box.querySelector("[data-busy]");
+    var codeEl = box.querySelector(".gift-code");
+    var copy = box.querySelector("[data-done]");
+    var redeem = box.querySelector(".gift-redeem");
+    var show = function (state) {
+      box.querySelectorAll("[data-show]").forEach(function (el) {
+        el.hidden = el.getAttribute("data-show").split(" ").indexOf(state) < 0;
+      });
+    };
+    var showCode = function (code) {
+      codeEl.textContent = code;
+      redeem.href = REDEEM + encodeURIComponent(code);
+      show("code");
+    };
+
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    if (saved) showCode(saved); else show("ask");
+    box.hidden = false;
+
+    var label = ask.textContent;
+    ask.addEventListener("click", function () {
+      if (ask.disabled) return;
+      ask.disabled = true;
+      ask.textContent = ask.getAttribute("data-busy");
+      var ctl = window.AbortController ? new AbortController() : null;
+      var settled = false;
+      var finish = function (state, code) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        ask.disabled = false;
+        ask.textContent = label;
+        if (code) {
+          try { localStorage.setItem(KEY, code); } catch (e) {}
+          showCode(code);
+          redeem.focus();
+        } else show(state);
+      };
+      var timer = setTimeout(function () { finish("later"); if (ctl) ctl.abort(); }, 8000);
+      fetch(API, { method: "POST", credentials: "omit", cache: "no-store", signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json(); })
+        .then(function (b) {
+          if (b && typeof b.code === "string" && /^[A-Za-z0-9-]{4,64}$/.test(b.code)) finish("code", b.code);
+          else finish(b && b.soldOut ? "soldout" : "later");
+        })
+        .catch(function () { finish("later"); });
+    });
+
+    // Copy, or where the browser will not, select the code so the system's own Copy is one tap away.
+    var copyLabel = copy.textContent;
+    var select = function () {
+      var range = document.createRange();
+      range.selectNodeContents(codeEl);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+    };
+    copy.addEventListener("click", function () {
+      var done = function () {
+        copy.textContent = copy.getAttribute("data-done");
+        setTimeout(function () { copy.textContent = copyLabel; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(codeEl.textContent).then(done, select);
+      else select();
+    });
+  }
 </script>
 </body>
 </html>
