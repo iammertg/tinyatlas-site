@@ -323,3 +323,18 @@ figure.win { margin: 0; }
 .free .free-go { margin: 1.5rem 0 0.5rem; }
 .free ol, .free ul { padding-left: 1.25rem; display: grid; gap: 0.6rem; }
 .free .store-badge { margin-top: 0.5rem; }
+
+/* The unlisted /gift page: on a computer, the code to scan, in the contact note's card (hairline all round, faint wash);
+   on Android, the same card says why there is no button */
+.gift-qr, .gift-android {
+  max-width: var(--measure); margin: 1.5rem 0 0; padding: 1.25rem 1.5rem;
+  border: 1px solid var(--line); border-radius: 24px;
+  background: radial-gradient(ellipse 90% 140% at 0% 0%, rgba(207, 229, 238, 0.14), transparent 60%), rgba(243, 234, 219, 0.04);
+}
+.gift-qr p, .gift-android p { margin: 0; }
+.gift-qr { display: none; }
+.gift-qr img { display: block; width: 148px; height: 148px; border-radius: 12px; flex: none; }
+@media (hover: hover) and (pointer: fine) {
+  .gift-qr { display: flex; gap: 1.5rem; align-items: center; }
+}
+.gift-on[hidden], .gift-off[hidden], .gift-ios[hidden], .gift-android[hidden] { display: none; }
