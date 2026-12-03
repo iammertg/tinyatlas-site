@@ -120,6 +120,7 @@ main { flex: 1; }
 .page strong { font-weight: 800; color: var(--ivory); }
 .page ul, .page ol { padding-left: 1.25rem; }
 .page li + li { margin-top: 0.4rem; }
+.page address { font-style: normal; max-width: var(--measure); }
 
 .big { font-size: clamp(1.2rem, 2.4vw, 1.4rem); line-height: 1.55; }
 
