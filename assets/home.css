@@ -333,7 +333,13 @@ figure.win { margin: 0; }
 }
 .gift-qr p, .gift-android p { margin: 0; }
 .gift-qr { display: none; }
-.gift-qr img { display: block; width: 148px; height: 148px; border-radius: 12px; flex: none; }
+.gift-qr img { display: block; width: 132px; height: 132px; border-radius: 12px; flex: none; }
+/* the gift itself, seen: the twelve worlds in their hand-cut windows, as on the picker */
+.page ul.gift-worlds { list-style: none; margin: 0 0 2rem; padding: 0; max-width: 26rem; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.6rem; }
+.page .gift-worlds > li { margin: 0; }
+.gift .free-go { margin: 0; }
+.gift-hint { margin: 0.75rem 0 0; color: var(--ivory-2); font-size: 1rem; }
+.gift .meta { margin-bottom: 1.75rem; }
 @media (hover: hover) and (pointer: fine) {
   .gift-qr { display: flex; gap: 1.5rem; align-items: center; }
 }
