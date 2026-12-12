@@ -189,6 +189,7 @@ main { flex: 1; }
 .press-shots a { display: block; text-decoration: none; font-weight: 700; font-size: 1rem; }
 .press-shots img { width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); margin-bottom: 0.45rem; background: var(--well); }
 .press-shots span { display: block; color: var(--ivory-2); font-weight: 500; font-size: 0.9rem; }
+.press-shots--tall { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
 .page .press-shots, .page .downloads { padding-left: 0; }
 .page .press-shots li, .page .downloads li { margin: 0; }
 
